@@ -1,0 +1,3 @@
+Top feature importance (RF): ['comprehension', 'attention', 'retention', 'focus', 'engagement_time']
+Model performance (test): MAE=5.49, RMSE=6.97, R2=0.66
+Best clustering: k=3 (silhouette=0.20) — clusters saved to students_with_clusters.csv
