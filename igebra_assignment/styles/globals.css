@@ -4,17 +4,56 @@
 
 /* custom aesthetic */
 :root {
-  --card-bg: rgba(255,255,255,0.04);
-  --muted: rgba(255,255,255,0.65);
+  --card-bg: rgba(255, 255, 255, 0.06);
+  --muted: rgba(255, 255, 255, 0.65);
+  --primary: #3b82f6; /* blue-500 */
+  --accent: #10b981;  /* green-500 */
+  --danger: #ef4444;  /* red-500 */
 }
 
 body {
-  @apply bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-slate-100;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-}
+	@apply min-h-screen w-full bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-slate-100;
+	font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+	line-height: 1.6;
+	background-attachment: fixed; /* keeps gradient fixed */
+  }  
 
+/* Frosted glass cards */
 .card {
   background: var(--card-bg);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.04);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  @apply rounded-2xl shadow-lg p-5 transition duration-300 hover:scale-[1.02];
+}
+
+/* Muted text for subtitles / labels */
+.text-muted {
+  color: var(--muted);
+}
+
+/* Card titles */
+.card-title {
+  @apply text-sm font-medium text-muted;
+}
+
+/* Card values (big numbers) */
+.card-value {
+  @apply text-3xl font-bold;
+  color: var(--primary);
+}
+
+/* Sidebar styling */
+.sidebar {
+  @apply bg-slate-950 bg-opacity-60 backdrop-blur-lg text-slate-200;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Navbar styling */
+.navbar {
+  @apply bg-slate-950 bg-opacity-40 backdrop-blur-lg border-b border-white/10 shadow-md;
+}
+
+/* Table alternating rows */
+.table-row:nth-child(even) {
+  @apply bg-white bg-opacity-5;
 }

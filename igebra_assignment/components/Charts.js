@@ -26,7 +26,7 @@ import {
 	  <div className="grid md:grid-cols-2 gap-6">
 		{/* Bar chart */}
 		<div className="bg-white rounded-xl shadow p-6">
-		  <h3 className="text-lg font-semibold mb-4">Average Skill Scores</h3>
+		  <h3 className="text-lg font-semibold mb-4 text-gray-900">Average Skill Scores</h3>
 		  <ResponsiveContainer width="100%" height={250}>
 			<BarChart data={skillData}>
 			  <XAxis dataKey="skill" />
@@ -39,7 +39,7 @@ import {
   
 		{/* Line chart */}
 		<div className="bg-white rounded-xl shadow p-6">
-		  <h3 className="text-lg font-semibold mb-4">Attention vs Assessment</h3>
+		  <h3 className="text-lg font-semibold mb-4 text-gray-900">Attention vs Assessment</h3>
 		  <ResponsiveContainer width="100%" height={250}>
 			<LineChart data={attentionData}>
 			  <XAxis dataKey="week" />
