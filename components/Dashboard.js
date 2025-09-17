@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import Layout from "./Layout.jsx";
 import StudentTable from "./StudentsTable.jsx";
+import { db } from "../lib/firebase";
+import { collection, getDocs } from "firebase/firestore";
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip,
   ScatterChart, Scatter,
@@ -10,37 +12,26 @@ import {
 export default function Dashboard() {
   const [students, setStudents] = useState([]);
   const [activeTab, setActiveTab] = useState("overview");
+  const [selectedStudent, setSelectedStudent] = useState(null);
 
-  // Load CSV data
+  // Load data from Firestore
   useEffect(() => {
-    fetch("/students_with_clusters.csv")
-      .then(res => res.text())
-      .then(data => {
-        const rows = data.split("\n").slice(1);
-        const parsed = rows.map(row => {
-          const [
-            student_id, name, cls,
-            comprehension, attention, focus, retention,
-            engagement_time, assessment_score, cluster, topSkill
-          ] = row.split(",");
-
-          return {
-            student_id,
-            name,
-            class: cls,
-            comprehension: +comprehension,
-            attention: +attention,
-            focus: +focus,
-            retention: +retention,
-            engagement_time: +engagement_time,
-            assessment_score: +assessment_score,
-            cluster: +cluster,
-            Top_Skill: topSkill || "Unknown"
-          };
-        }).filter(s => s.name);
-
-        setStudents(parsed);
+    const fetchStudents = async () => {
+      const querySnapshot = await getDocs(collection(db, "students"));
+      const studentsData = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        // Assign Top_Skill based on cluster
+        let Top_Skill = "Unknown";
+        if (data.cluster === 0) Top_Skill = "Comprehension";
+        else if (data.cluster === 1) Top_Skill = "Attention";
+        else if (data.cluster === 2) Top_Skill = "Focus";
+        else if (data.cluster === 3) Top_Skill = "Retention";
+        return { ...data, Top_Skill };
       });
+      setStudents(studentsData);
+      setSelectedStudent(studentsData[0] || null);
+    };
+    fetchStudents();
   }, []);
 
   // Bar chart data: Avg assessment_score by Top Skill
@@ -75,7 +66,30 @@ export default function Dashboard() {
 
         {/* Overview Tab */}
         {activeTab === "overview" && (
-          <div className="space-y-6">
+          <>
+            {/* Stat Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              <div className="bg-white rounded-xl shadow p-6">
+                <h3 className="text-gray-500">Avg Assessment</h3>
+                <p className="text-2xl font-bold text-gray-900">
+                  {students.length > 0 ? (students.reduce((sum, s) => sum + s.assessment_score, 0) / students.length).toFixed(1) : 0}%
+                </p>
+              </div>
+              <div className="bg-white rounded-xl shadow p-6">
+                <h3 className="text-gray-500">Top Skill</h3>
+                <p className="text-2xl font-bold text-gray-900">
+                  {skillData.length > 0 ? skillData.reduce((prev, current) => (prev.value > current.value) ? prev : current).category : "N/A"}
+                </p>
+              </div>
+              <div className="bg-white rounded-xl shadow p-6">
+                <h3 className="text-gray-500">Engagement</h3>
+                <p className="text-2xl font-bold text-gray-900">
+                  {students.length > 0 ? (students.reduce((sum, s) => sum + s.engagement_time, 0) / students.length).toFixed(1) : 0} min
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-6 mb-6">
             <div>
               <h2 className="text-lg font-semibold text-white mb-2">Top Skill vs Avg Assessment Score</h2>
               <BarChart width={500} height={300} data={skillData}>
@@ -96,16 +110,16 @@ export default function Dashboard() {
               </ScatterChart>
             </div>
 
-            {/* Radar chart for first student */}
-            {students[0] && (
+            {/* Radar chart for selected student */}
+            {selectedStudent && (
               <div>
-                <h2 className="text-lg font-semibold text-white mb-2">Student Profile: {students[0].name}</h2>
+                <h2 className="text-lg font-semibold text-white mb-2">Student Profile: {selectedStudent.name}</h2>
                 <RadarChart outerRadius={90} width={500} height={400} data={[
-                  { skill: "Comprehension", value: students[0].comprehension },
-                  { skill: "Attention", value: students[0].attention },
-                  { skill: "Focus", value: students[0].focus },
-                  { skill: "Retention", value: students[0].retention },
-                  { skill: "Engagement", value: students[0].engagement_time }
+                  { skill: "Comprehension", value: selectedStudent.comprehension },
+                  { skill: "Attention", value: selectedStudent.attention },
+                  { skill: "Focus", value: selectedStudent.focus },
+                  { skill: "Retention", value: selectedStudent.retention },
+                  { skill: "Engagement", value: selectedStudent.engagement_time }
                 ]}>
                   <PolarGrid />
                   <PolarAngleAxis dataKey="skill" stroke="#fff"/>
@@ -114,18 +128,19 @@ export default function Dashboard() {
                 </RadarChart>
               </div>
             )}
+            </div>
 
             <div>
               <h2 className="text-lg font-semibold text-white mb-2">Student Table</h2>
-              <StudentTable students={students} />
+              <StudentTable students={students} onStudentClick={setSelectedStudent} />
             </div>
-          </div>
+          </>
         )}
 
         {/* Students Tab */}
         {activeTab === "students" && (
           <div>
-            <StudentTable students={students} />
+            <StudentTable students={students} onStudentClick={setSelectedStudent} />
           </div>
         )}
 

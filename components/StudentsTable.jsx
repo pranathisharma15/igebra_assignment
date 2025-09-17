@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function StudentTable({ students }) {
+export default function StudentTable({ students, onStudentClick }) {
   const [query, setQuery] = useState("");
 
   const filtered = students.filter((s) =>
@@ -19,7 +19,8 @@ export default function StudentTable({ students }) {
           onChange={(e) => setQuery(e.target.value)}
         />
       </div>
-      <table className="w-full text-left border-collapse text-gray-900">
+      <div className="max-h-96 overflow-y-auto">
+        <table className="min-w-full text-left border-collapse text-gray-900">
         <thead>
           <tr className="border-b">
             <th className="p-2">Name</th>
@@ -30,13 +31,21 @@ export default function StudentTable({ students }) {
         <tbody>
           {filtered.map((s, i) => (
             <tr key={i} className="border-b hover:bg-gray-50">
-              <td className="p-2">{s.name}</td>
-              <td className="p-2">{s.top_skill || s.skill}</td>
+              <td className="p-2">
+                <button
+                  className="text-left w-full hover:bg-blue-200 px-2 py-1 rounded transition-colors"
+                  onClick={() => onStudentClick(s)}
+                >
+                  {s.name}
+                </button>
+              </td>
+              <td className="p-2">{s.Top_Skill || s.skill}</td>
               <td className="p-2">{s.assessment_score || s.score}%</td>
             </tr>
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }
