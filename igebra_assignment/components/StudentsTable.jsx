@@ -1,65 +1,48 @@
-// components/StudentsTable.jsx
-import React, { useState, useMemo } from "react";
+import { useState } from "react";
 
-export default function StudentsTable({ data = [], onSelect = ()=>{} }) {
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState({ key: "assessment_score", dir: "desc" });
+const students = [
+  { name: "Alice", skill: "Python", score: 90 },
+  { name: "Bob", skill: "SQL", score: 75 },
+  { name: "Charlie", skill: "React", score: 88 },
+];
 
-  const filtered = useMemo(() => {
-    let res = data.filter(r => {
-      const s = (r.name || "").toLowerCase();
-      return s.includes(q.toLowerCase()) || (r.student_id || "").includes(q);
-    });
-    res = res.sort((a, b) => {
-      const aV = a[sort.key] ?? 0;
-      const bV = b[sort.key] ?? 0;
-      return sort.dir === "asc" ? aV - bV : bV - aV;
-    });
-    return res;
-  }, [data, q, sort]);
+export default function StudentTable() {
+  const [query, setQuery] = useState("");
+
+  const filtered = students.filter((s) =>
+    s.name.toLowerCase().includes(query.toLowerCase())
+  );
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-3">
-        <input className="px-3 py-2 rounded-lg bg-white/5" placeholder="Search name or id..." value={q} onChange={e=>setQ(e.target.value)} />
-        <div className="flex items-center gap-2">
-          <select value={sort.key} onChange={e=>setSort({...sort, key:e.target.value})} className="px-2 py-1 rounded bg-white/5">
-            <option value="assessment_score">Assessment</option>
-            <option value="comprehension">Comprehension</option>
-            <option value="attention">Attention</option>
-          </select>
-          <button onClick={()=>setSort({...sort, dir: sort.dir==="asc"?"desc":"asc"})} className="px-3 py-1 rounded bg-white/5">{sort.dir}</button>
-        </div>
+    <div className="bg-white rounded-xl shadow p-6">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold">Student Profiles</h3>
+        <input
+          type="text"
+          placeholder="Search..."
+          className="border px-3 py-1 rounded"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
       </div>
-
-      <div className="overflow-auto" style={{ maxHeight: 360 }}>
-        <table className="w-full text-left">
-          <thead className="text-slate-300">
-            <tr>
-              <th className="p-2">ID</th>
-              <th className="p-2">Name</th>
-              <th className="p-2">Class</th>
-              <th className="p-2">Comp</th>
-              <th className="p-2">Attn</th>
-              <th className="p-2">Score</th>
-              <th className="p-2">Persona</th>
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="border-b">
+            <th className="p-2">Name</th>
+            <th className="p-2">Top Skill</th>
+            <th className="p-2">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filtered.map((s, i) => (
+            <tr key={i} className="border-b hover:bg-gray-50">
+              <td className="p-2">{s.name}</td>
+              <td className="p-2">{s.skill}</td>
+              <td className="p-2">{s.score}%</td>
             </tr>
-          </thead>
-          <tbody>
-            {filtered.map(r => (
-              <tr key={r.student_id} onClick={()=>onSelect(r)} className="cursor-pointer hover:bg-white/4">
-                <td className="p-2">{r.student_id}</td>
-                <td className="p-2">{r.name}</td>
-                <td className="p-2">{r.class}</td>
-                <td className="p-2">{r.comprehension}</td>
-                <td className="p-2">{r.attention}</td>
-                <td className="p-2">{r.assessment_score}</td>
-                <td className="p-2">Cluster {r.cluster}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
